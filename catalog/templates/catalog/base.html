@@ -1,0 +1,25 @@
+<!doctype html>
+{% load static %}
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Каталог мероприятий{% endblock %}</title>
+    <link rel="icon" href="{% static 'catalog/compass.svg' %}" type="image/svg+xml">
+    <link rel="stylesheet" href="{% static 'catalog/site.css' %}">
+    <script src="{% static 'catalog/htmx.min.js' %}" defer></script>
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <a class="skip-link" href="#main-content">К содержимому</a>
+    <header class="site-header"><div class="site-width masthead">
+        <a class="site-name" href="/">
+            <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="14" stroke="currentColor"/><path d="m22 9-3.6 10L9 23l4-10z" stroke="currentColor" stroke-width="1.6"/><path d="m22 9-8.7 4.3 5 5.6z" fill="currentColor"/></svg>
+            Каталог мероприятий
+        </a>
+        <span class="masthead-region">Архангельская область</span>
+    </div></header>
+    <main id="main-content" class="site-width site-main">{% block content %}{% endblock %}</main>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

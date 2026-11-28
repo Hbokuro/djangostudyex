@@ -1,0 +1,28 @@
+{% extends "catalog/manager_base.html" %}
+{% block title %}Рабочий каталог · Мероприятия{% endblock %}
+{% block content %}
+<div class="mgr">
+  <header class="mgr-top"><div><p class="mgr-eyebrow">Рабочее место менеджера</p><h1>Мероприятия</h1></div>
+    <a class="mgr-primary" href="{% url 'manager_new' %}">Создать черновик</a></header>
+  {% include "catalog/manager_messages.html" %}
+  <form class="mgr-filter" method="get">
+    <label>Название<input type="search" name="q" value="{{ q }}" placeholder="Найти мероприятие"></label>
+    <label>Категория<select name="category"><option value="">Все категории</option>
+      {% for c in categories %}<option value="{{ c.pk }}"{% if c.pk|stringformat:'s' == category %} selected{% endif %}>{{ c.name }}</option>{% endfor %}
+    </select></label>
+    <label>Статус<select name="status"><option value="">Любой статус</option><option value="draft"{% if status == 'draft' %} selected{% endif %}>Черновик</option><option value="published"{% if status == 'published' %} selected{% endif %}>Опубликовано</option></select></label>
+    <button type="submit">Найти</button>{% if q or category or status %}<a href="{% url 'manager_list' %}">Сбросить</a>{% endif %}
+  </form>
+  <ul class="mgr-list">
+  {% for item in items %}
+    <li><div><span class="mgr-state {% if item.status == 'published' %}live{% endif %}">{{ item.get_status_display }}</span>
+      <h2><a href="{% url 'manager_edit' item.pk %}">{{ item }}</a></h2>
+      <span>{{ item.category|default:"Без категории" }} · Изменено {{ item.updated_at|date:"d.m.Y H:i" }}</span></div>
+      <div class="mgr-actions"><a href="{% url 'public_preview' item.pk %}">Предпросмотр</a>
+        {% include "catalog/manager_status_button.html" with offer=item origin="list" %}
+      </div></li>
+  {% empty %}<li><div><h2>{% if q or category or status %}Ничего не найдено{% else %}Пока нет мероприятий{% endif %}</h2>
+    <p>{% if q or category or status %}Измените запрос или сбросьте фильтры.{% else %}Создайте первый черновик и заполните его разделы.{% endif %}</p></div></li>
+  {% endfor %}</ul>
+</div>
+{% endblock %}

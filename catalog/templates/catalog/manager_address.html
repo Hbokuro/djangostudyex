@@ -1,0 +1,6 @@
+<fieldset class="mgr-place" data-address-widget data-url="{% url 'suggest_addresses' %}">
+  <legend>{{ legend }}</legend>
+  {% include "catalog/manager_field.html" with field=text %}
+  {{ token }}
+  {% include "catalog/manager_field.html" with field=label %}
+</fieldset>

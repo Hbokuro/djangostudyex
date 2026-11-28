@@ -1,0 +1,85 @@
+<form id="fitting" class="fitting" method="get" action="{{ request.path }}"
+      hx-get="{{ request.path }}" hx-trigger="change, submit" hx-target="this" hx-swap="outerHTML" hx-sync="this:replace">
+    <div class="fit-controls">
+        <div class="fit-block">
+            <label class="field-title" for="visit-variant">Вариант посещения</label>
+            {% if variants %}
+            <select name="variant" id="visit-variant">
+                {% if not variant %}<option value="" selected>Выберите доступный вариант</option>{% endif %}
+                {% for item in variants %}<option value="{{ item.pk }}" {% if item.pk == variant.pk %}selected{% endif %}>{{ item.name }}</option>{% endfor %}
+            </select>
+            {% else %}<p>Действующих вариантов пока нет.</p>{% endif %}
+            {% if variant %}<p class="variant-description">{{ variant.description|linebreaksbr }}</p>
+            <dl class="route">
+                <div><dt>Длительность варианта</dt><dd>{{ variant.duration_minutes }} мин</dd></div>
+                {% if variant.at_group %}<div><dt>Место</dt><dd>На текущем месте группы</dd></div>
+                {% elif variant.start_place_id and variant.start_place_id == variant.end_place_id %}
+                <div><dt>Начало и окончание</dt><dd>{% include "catalog/public_place.html" with place=variant.start_place only %}</dd></div>
+                {% else %}
+                <div><dt>Начало</dt><dd>{% include "catalog/public_place.html" with place=variant.start_place only %}</dd></div>
+                <div><dt>Окончание</dt><dd>{% include "catalog/public_place.html" with place=variant.end_place only %}</dd></div>
+                {% endif %}
+            </dl>{% endif %}
+        </div>
+        {% if options %}
+        <fieldset class="fit-block"><legend class="field-title">Дополнения</legend>
+            {% for item in options %}<label class="option-row" for="option-{{ item.pk }}">
+                <input type="checkbox" id="option-{{ item.pk }}" name="options" value="{{ item.pk }}" {% if item.pk in selected_ids %}checked{% endif %}>
+                <span>{{ item.name }}</span>{% if item.extra_minutes %}<small>+{{ item.extra_minutes }} мин</small>{% endif %}
+            </label>{% endfor %}
+        </fieldset>{% endif %}
+        {% if offer.min_age != None or offer.child_terms or offer.min_group or offer.max_group %}
+        <div class="fit-block conditions"><h3>Условия участия</h3>
+            {% if offer.min_age != None %}<p>Возраст: от {{ offer.min_age }} лет</p>{% endif %}
+            {% if offer.child_terms %}<p>{{ offer.child_terms|linebreaksbr }}</p>{% endif %}
+            {% if offer.min_group or offer.max_group %}<p>Размер группы: {% if offer.min_group %}от {{ offer.min_group }}{% endif %} {% if offer.max_group %}до {{ offer.max_group }}{% endif %} чел.</p>{% endif %}
+        </div>{% endif %}
+        {% if result.mode == "people" or result.mode == "family" %}
+        <fieldset class="fit-block"><legend class="field-title">Состав группы</legend><div class="counts">
+            {% if result.mode == "people" %}
+            <label for="visit-people">Человек<input type="number" id="visit-people" name="people" min="1" step="1" inputmode="numeric" value="{{ inputs.people }}"></label>
+            {% else %}
+            <label for="visit-adults">Взрослых<input type="number" id="visit-adults" name="adults" min="0" step="1" inputmode="numeric" value="{{ inputs.adults }}"></label>
+            <label for="visit-children">Детей<input type="number" id="visit-children" name="children" min="0" step="1" inputmode="numeric" value="{{ inputs.children }}"></label>
+            {% endif %}
+        </div></fieldset>{% endif %}
+        <div class="fit-block">
+            <label class="field-title" for="visit-date">Дата посещения</label>
+            <input type="date" id="visit-date" name="date" value="{{ inputs.date }}">
+            {% if schedule %}
+                {% if schedule.windows %}<p class="range-hint">Часы работы: {% for first,last in schedule.windows %}{{ first }}–{{ last }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+                {% if schedule.reason %}<p class="form-notice">{{ schedule.reason }}</p>{% endif %}
+                {% if schedule.ranges and schedule.slots %}<label class="sub-field" for="start-kind">Способ выбора начала
+                    <select name="start_kind" id="start-kind"><option value="free" {% if start_kind == "free" %}selected{% endif %}>Свободное время в окне</option><option value="slot" {% if start_kind == "slot" %}selected{% endif %}>По сеансам</option></select>
+                </label>{% endif %}
+                {% if start_kind == "slot" and schedule.slots %}
+                <label class="sub-field" for="slot-start">Доступные сеансы
+                    <select id="slot-start" name="slot_start"><option value="">Выберите начало</option>
+                    {% for start in schedule.slots %}<option value="{{ start }}" {% if start == inputs.slot_start %}selected{% endif %}>{{ start }}</option>{% endfor %}</select>
+                </label>
+                {% elif schedule.ranges %}
+                <label class="sub-field" for="free-start">Время начала</label>
+                <p class="range-hint" id="range-hint">Допустимое начало: {% for first,last in schedule.ranges %}{{ first }}{% if first != last %}–{{ last }}{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>
+                <input type="time" id="free-start" name="free_start" value="{{ inputs.free_start }}" aria-describedby="range-hint">
+                {% endif %}
+            {% endif %}
+        </div>
+        <button type="submit" class="recalculate">Пересчитать</button>
+    </div>
+    <aside class="fit-summary" aria-live="polite" aria-atomic="true">
+        <p class="eyebrow">Расчёт посещения</p><h3>Ваш результат</h3>
+        {% if input_errors or result.errors %}<ul class="form-notice">
+            {% for error in input_errors %}<li>{{ error }}</li>{% endfor %}
+            {% for error in result.errors %}<li>{{ error }}</li>{% endfor %}
+        </ul>{% endif %}
+        {% if result %}
+        <dl class="quote-lines">{% for line in result.lines %}<div>
+            <dt>{{ line.name }}{% if line.rate %}<small>{{ line.rate }}</small>{% endif %}</dt>
+            <dd>{% if line.amount != None %}{{ line.amount|floatformat:"-2g" }} ₽{% else %}—{% endif %}</dd>
+        </div>{% endfor %}</dl>
+        <div class="quote-total"><span>Итого за посещение</span><strong>{% if result.total != None %}{{ result.total|floatformat:"-2g" }} ₽{% else %}—{% endif %}</strong></div>
+        <p class="quote-duration">Общая длительность <b>{{ result.duration }} мин</b></p>
+        {% if valid_start %}<p class="start-confirmed">Начало в {{ valid_start }} доступно.</p>{% endif %}
+        {% else %}<p>Для расчёта нужен доступный вариант и его дополнения.</p>{% endif %}
+    </aside>
+</form>

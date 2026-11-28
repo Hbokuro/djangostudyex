@@ -1,0 +1,12 @@
+<form id="mgr-editor" method="post" action="{% url 'manager_edit' offer.pk %}" enctype="multipart/form-data" novalidate hx-sync="this:drop">
+  {% csrf_token %}
+  {% if action == 'all' %}
+    {% if saved %}<p class="mgr-success" role="status">Все разделы сохранены.</p>
+    {% else %}<div class="mgr-error" role="alert">Не удалось сохранить карточку. Проверьте отмеченные поля.
+      {% for error in save_errors %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}
+  {% endif %}
+  {% for item in sections %}{% include "catalog/manager_section.html" with key=item.key heading=item.heading section=item.section %}{% endfor %}
+  <div class="mgr-savebar"><span data-unsaved role="status">Правки не публикуют черновик автоматически.</span>
+    <button type="submit" name="action" value="all" class="mgr-primary" hx-post="{% url 'manager_edit' offer.pk %}"
+            hx-vals='{"action":"all"}' hx-encoding="multipart/form-data" hx-target="#mgr-editor" hx-swap="outerHTML">Сохранить всё</button></div>
+</form>

@@ -1,0 +1,12 @@
+[data-address-ui] { font-size: .92rem; }
+[data-address-ui] p { margin: .25rem 0; }
+[data-address-ui] ul:not([hidden]) {
+  display: block; list-style: none; padding: 0; margin: .25rem 0;
+  background: #fff; color: #18352f; border: 1px solid #647e75; border-radius: .35rem;
+}
+[data-address-ui] [role="option"] { padding: .55rem .7rem; overflow-wrap: anywhere; cursor: pointer; }
+[data-address-ui] [role="option"] + [role="option"] { border-top: 1px solid #d7dfdc; }
+[data-address-ui] [role="option"]:hover,
+[data-address-ui] [aria-selected="true"] { background: #e4f2ed; outline: 2px solid #205749; outline-offset: -2px; }
+[data-address-ui] a:not([hidden]) { display: inline-block; padding: .3rem; }
+[data-address-ui] [hidden] { display: none !important; }

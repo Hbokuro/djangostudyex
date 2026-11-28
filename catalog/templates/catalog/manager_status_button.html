@@ -1,0 +1,7 @@
+{% if offer.status == 'published' %}
+  <form method="post" action="{% url 'manager_status' offer.pk 'unpublish' %}" data-status-form>{% csrf_token %}
+    <input type="hidden" name="origin" value="{{ origin }}"><button>Снять с публикации</button></form>
+{% else %}
+  <form method="post" action="{% url 'manager_status' offer.pk 'publish' %}" data-status-form>{% csrf_token %}
+    <input type="hidden" name="origin" value="{{ origin }}"><button>Опубликовать</button></form>
+{% endif %}

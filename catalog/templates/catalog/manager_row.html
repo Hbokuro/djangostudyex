@@ -1,0 +1,40 @@
+<div class="mgr-row" data-row data-kind="{{ key }}">
+  {{ form.id }}{{ form.id.errors }}{{ form.DELETE }}
+  <div data-row-body>
+    {{ form.non_field_errors }}
+    {% if key == "photos" %}
+      {% if form.previous_image_url %}<img src="{{ form.previous_image_url }}" alt="{{ form.alt.value|default:'' }}" width="120" height="80">{% endif %}
+      <div class="mgr-grid">
+        {% include "catalog/manager_field.html" with field=form.image %}
+        {% include "catalog/manager_field.html" with field=form.alt %}
+        {% include "catalog/manager_field.html" with field=form.position %}
+        {% include "catalog/manager_field.html" with field=form.is_cover %}
+      </div>
+    {% else %}
+      <div class="mgr-grid">
+        {% include "catalog/manager_field.html" with field=form.name %}
+        {% if key == "variants" %}
+          {% include "catalog/manager_field.html" with field=form.description %}
+          {% include "catalog/manager_field.html" with field=form.duration_minutes %}
+          {% include "catalog/manager_field.html" with field=form.is_default %}
+        {% else %}{% include "catalog/manager_field.html" with field=form.extra_minutes %}{% endif %}
+        {% include "catalog/manager_field.html" with field=form.active %}
+      </div>
+      {% if key == "variants" %}
+        {% include "catalog/manager_field.html" with field=form.at_group %}
+        <div class="mgr-grid" data-places>
+          {% include "catalog/manager_address.html" with legend="Начальная точка" text=form.start_text token=form.start_token label=form.start_label %}
+          {% include "catalog/manager_address.html" with legend="Конечная точка" text=form.end_text token=form.end_token label=form.end_label %}
+        </div>
+      {% endif %}
+      <fieldset class="mgr-price"><legend>Цена</legend><div class="mgr-grid">
+        {% include "catalog/manager_field.html" with field=form.basis %}
+        {% include "catalog/manager_field.html" with field=form.group_price kind="group" %}
+        {% include "catalog/manager_field.html" with field=form.adult_price kind="adult" %}
+        {% include "catalog/manager_field.html" with field=form.child_price kind="child" %}
+      </div></fieldset>
+    {% endif %}
+  </div>
+  <button type="button" data-remove>Убрать строку</button>
+</div>
+{% if next_count %}<input hx-swap-oob="outerHTML" type="hidden" name="{{ key }}-TOTAL_FORMS" id="id_{{ key }}-TOTAL_FORMS" value="{{ next_count }}">{% endif %}

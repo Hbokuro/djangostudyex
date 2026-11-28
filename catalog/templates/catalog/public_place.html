@@ -1,0 +1,4 @@
+{% if place %}
+    {% if place.label %}<strong>{{ place.label }}</strong>{% endif %}
+    <span>{{ place.address|default:place.settlement }}</span>
+{% else %}Место пока не указано{% endif %}

@@ -1,0 +1,30 @@
+{% extends "catalog/base.html" %}
+{% load static %}
+{% block title %}{{ offer.title|default:"Без названия" }} · Каталог мероприятий{% endblock %}
+{% block content %}
+{% if preview %}
+<aside class="preview-note"><strong>Предпросмотр</strong> · Последнее сохранённое состояние.
+    <a href="/manager/catalog/{{ offer.pk }}/edit/">Вернуться в редактор</a>
+    {% if publication_errors %}<p>Что нужно для публикации:</p><ul>{% for error in publication_errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+</aside>{% endif %}
+<a href="/" class="back-link">← Все мероприятия</a>
+<header class="detail-title"><p class="eyebrow">{{ offer.category.name|default:"Без категории" }}</p>
+    <h1>{{ offer.title|default:"Без названия" }}</h1>{% if offer.summary %}<p>{{ offer.summary }}</p>{% endif %}
+</header>
+{% if cover and cover.image %}
+<section class="gallery" aria-label="Фотографии мероприятия">
+    <img id="gallery-image" class="gallery-hero" src="{{ cover.image.url }}" alt="{{ cover.alt }}">
+    {% if photos|length > 1 %}<div class="gallery-nav" aria-label="Выбор фотографии">{% for photo in photos %}{% if photo.image %}
+        <a href="{{ photo.image.url }}" data-gallery-photo {% if cover.pk == photo.pk %}aria-current="true"{% endif %}><img src="{{ photo.image.url }}" alt="{{ photo.alt }}" loading="lazy"></a>
+    {% endif %}{% endfor %}</div>{% endif %}
+</section>
+{% endif %}
+<section class="detail-description"><h2>О мероприятии</h2><div>{{ offer.description|linebreaks }}</div></section>
+<section class="visit-section" aria-labelledby="visit-title"><p class="eyebrow">Планирование</p>
+    <h2 id="visit-title">Примерка посещения</h2>
+    <p class="section-lead">Выберите вариант, дополнения и дату, чтобы узнать цену и доступное начало.</p>
+    <p id="fitting-network-error" role="alert" class="form-notice" hidden>Не удалось обновить расчёт. Проверьте соединение и нажмите «Пересчитать».</p>
+    {% include "catalog/public_fitting.html" %}
+</section>
+{% endblock %}
+{% block scripts %}<script src="{% static 'catalog/public.js' %}" defer></script>{% endblock %}

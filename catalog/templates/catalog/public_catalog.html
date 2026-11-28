@@ -1,0 +1,31 @@
+{% extends "catalog/base.html" %}
+{% block content %}
+<section class="catalog-intro">
+    <div class="intro-copy"><p class="eyebrow">Путеводитель · Русский Север</p>
+    <h1>Мероприятия</h1>
+    <p>Выберите, куда отправиться, и проверьте время и стоимость посещения для вашей группы.</p></div>
+    <svg class="contours" viewBox="0 0 360 180" aria-hidden="true" fill="none">
+        <defs><path id="ridge" d="M-45 148C17 202 62 166 87 124S130 47 176 57s42 59 91 52 55-63 124-53"/></defs>
+        <g stroke="currentColor" stroke-width="1.2"><use href="#ridge" y="-72"/><use href="#ridge" y="-60"/><use href="#ridge" y="-48"/><use href="#ridge" y="-36"/><use href="#ridge" y="-24"/><use href="#ridge" y="-12"/><use href="#ridge"/><use href="#ridge" y="12"/><use href="#ridge" y="24"/><use href="#ridge" y="36"/><use href="#ridge" y="48"/><use href="#ridge" y="60"/></g>
+    </svg>
+</section>
+<div class="catalog-toolbar">
+    <h2>Все мероприятия <span class="tile-count">{{ tiles|length }}</span></h2>
+    {% if tiles %}<a class="sort-link" href="{% if descending %}?order=asc{% else %}?order=desc{% endif %}" title="Изменить порядок категорий">По категории: {% if descending %}Я–А{% else %}А–Я{% endif %} <span aria-hidden="true">↕</span></a>{% endif %}
+</div>
+<div class="tile-grid">
+    {% for tile in tiles %}
+    <article class="offer-tile">
+        <a class="tile-link" href="/catalog/{{ tile.offer.pk }}/">
+            <div class="tile-media">{% if tile.cover and tile.cover.image %}<img src="{{ tile.cover.image.url }}" alt="{{ tile.cover.alt }}" {% if not forloop.first %}loading="lazy"{% endif %}>{% endif %}
+                <span class="category-tag">{{ tile.offer.category.name }}</span>
+            </div>
+            <div class="tile-copy"><h3>{{ tile.offer.title }}</h3><p>{{ tile.offer.summary }}</p></div>
+            <div class="tile-facts"><strong>{{ tile.price }}</strong>{% if tile.duration %}<span>{{ tile.duration }} мин</span>{% endif %}</div>
+        </a>
+    </article>
+    {% empty %}
+    <div class="empty-state"><h3>Пока нет мероприятий</h3><p>Опубликованные предложения появятся здесь.</p></div>
+    {% endfor %}
+</div>
+{% endblock %}

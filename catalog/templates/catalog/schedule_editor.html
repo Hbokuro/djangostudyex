@@ -1,0 +1,73 @@
+{% url 'schedule_generate' as generate_url %}
+<div class="schedule-editor" data-schedule-editor data-generate-url="{{ generate_url }}">
+  <p>Местное время — Москва. Без окон начало свободное в пределах дня. Для перерыва добавьте два отдельных окна.</p>
+  <input type="hidden" name="{{ schedule.prefix }}-version" value="{{ schedule.version }}">
+  <textarea hidden name="{{ schedule.prefix }}-tree" data-tree>{{ schedule.payload }}</textarea>
+  {% if schedule.errors %}
+    <ul class="schedule-errors" role="alert" data-paths="{{ schedule.paths_json }}">
+      {% for message in schedule.errors %}<li id="{{ schedule.prefix }}-error-{{ forloop.counter0 }}">{{ message }}</li>{% endfor %}
+    </ul>
+  {% endif %}
+  <noscript>Для редактирования графика включите JavaScript.</noscript>
+  <p data-empty>Правил пока нет. Добавьте правило, чтобы указать дни посещения.</p>
+  <div data-rules></div>
+  <button type="button" data-action="add-rule">Добавить правило</button>
+
+  <template data-template="rule">
+    <fieldset class="schedule-rule" data-kind="rule">
+      <legend data-caption></legend>
+      <div class="schedule-fields">
+        <label><input type="checkbox" data-field="active"> Правило действует</label>
+        <label>С даты <input type="date" data-field="start_date"></label>
+        <label>По дату включительно <input type="date" data-field="end_date"></label>
+      </div>
+      <fieldset class="schedule-days" data-field="weekdays"><legend>Дни недели</legend></fieldset>
+      <div data-windows></div>
+      <div class="schedule-buttons">
+        <button type="button" data-action="add-window">Добавить окно</button>
+        <button type="button" data-action="remove">Удалить правило</button>
+      </div>
+    </fieldset>
+  </template>
+  <template data-template="window">
+    <fieldset class="schedule-window" data-kind="window">
+      <legend data-caption></legend>
+      <div class="schedule-fields">
+        <label>Открытие <input type="time" data-field="start"></label>
+        <label>Закрытие <input type="time" data-field="end"></label>
+        <label><input type="checkbox" data-field="active"> Окно действует</label>
+        <label><input type="checkbox" data-field="scheduled"> Сеансы</label>
+      </div>
+      <div data-panel hidden>
+        <div class="schedule-buttons">
+          <label>Длительность сеанса, мин <input type="number" min="1" max="1439" step="1" value="30" data-minutes></label>
+          <button type="button" data-action="generate">Заполнить окно</button>
+        </div>
+        <p role="status" data-message></p>
+        <p data-no-slots>Сеансов нет: это окно не даёт доступных стартов.</p>
+        <div data-slots></div>
+        <button type="button" data-action="add-slot">Добавить сеанс вручную</button>
+      </div>
+      <button type="button" data-action="remove">Удалить окно</button>
+    </fieldset>
+  </template>
+  <template data-template="slot">
+    <fieldset class="schedule-slot" data-kind="slot">
+      <legend data-caption></legend>
+      <div class="schedule-fields">
+        <label>Начало <input type="time" data-field="start"></label>
+        <label>Окончание <input type="time" data-field="end"></label>
+        <label><input type="checkbox" data-field="active"> Сеанс действует</label>
+        <button type="button" data-action="remove">Удалить сеанс</button>
+      </div>
+    </fieldset>
+  </template>
+  <template data-template="confirm">
+    <div class="schedule-confirm" data-confirm role="group" aria-label="Подтверждение замены">
+      <strong>Заменить список сеансов?</strong>
+      <p>Будут убраны: <span data-old></span></p><p>Будут добавлены: <span data-new></span></p>
+      <button type="button" data-action="apply">Заменить интервалы</button>
+      <button type="button" data-action="cancel">Оставить прежние</button>
+    </div>
+  </template>
+</div>

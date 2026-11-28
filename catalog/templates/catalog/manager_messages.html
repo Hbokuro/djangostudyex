@@ -1,0 +1,1 @@
+{% if messages %}<div class="mgr-notices" role="status">{% for message in messages %}<p class="{% if message.tags == 'error' %}mgr-error{% else %}mgr-success{% endif %}">{{ message }}</p>{% endfor %}</div>{% endif %}
