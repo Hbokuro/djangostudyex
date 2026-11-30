@@ -4,6 +4,7 @@ from . import manager_views, public
 from .addresses import suggest
 from .schedule_editor import schedule_generate
 
+
 urlpatterns = [
     path('', public.catalog, name='public_catalog'),
     path('catalog/<int:pk>/', public.detail, name='public_detail'),

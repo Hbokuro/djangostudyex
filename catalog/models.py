@@ -36,7 +36,6 @@ class Offer(models.Model):
     min_group = models.PositiveIntegerField('Минимум участников', blank=True, null=True)
     max_group = models.PositiveIntegerField('Максимум участников', blank=True, null=True)
     updated_at = models.DateTimeField('Последнее изменение', auto_now=True)
-    demo_key = models.SlugField(unique=True, null=True, editable=False)
 
     class Meta:
         constraints = [
@@ -73,7 +72,7 @@ class Place(models.Model):
     longitude = models.DecimalField('Долгота', max_digits=9, decimal_places=6, null=True, blank=True)
 
     def __str__(self):
-        return f'{self.address} · {self.label}' if self.label else self.address
+        return f'{self.address} - {self.label}' if self.label else self.address
 
 
 class VisitVariant(models.Model):

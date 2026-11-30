@@ -7,7 +7,7 @@ from django.views.decorators.http import require_safe
 from django.views.decorators.vary import vary_on_headers
 
 from .availability import for_date
-from .models import Offer, OfferPhoto, VisitVariant
+from .models import Offer, OfferPhoto, VisitVariant, Category
 from .pricing import quote, tile_price
 from .publication import publication_errors
 
@@ -25,9 +25,16 @@ def catalog(request):
         Prefetch("variants", queryset=VisitVariant.objects.filter(
             is_default=True, active=True).select_related("price").order_by("pk"), to_attr="defaults"),
     )
-    descending = request.GET.get("order") == "desc"
-    offers = sorted(offers, key=lambda offer: (_alphabetical(offer.title), offer.pk))
-    offers.sort(key=lambda offer: _alphabetical(offer.category.name), reverse=descending)
+    categories = Category.objects.all().order_by("name")
+    category_id = request.GET.get("category", "")
+    selected_category = None
+    for category in categories:
+        if str(category.pk) == category_id:
+            selected_category = category
+            break
+
+    if selected_category is not None:
+        offers = offers.filter(category=selected_category)
     tiles = []
     for offer in offers:
         variant = next(iter(offer.defaults), None)
@@ -36,7 +43,7 @@ def catalog(request):
             "duration": variant.duration_minutes if variant else None,
             "price": tile_price(variant) if variant else "",
         })
-    return render(request, "catalog/public_catalog.html", {"tiles": tiles, "descending": descending})
+    return render(request, "catalog/public_catalog.html", {"tiles": tiles, "categories": categories, "selected_category": selected_category})
 
 
 def _fitting(offer, params):
