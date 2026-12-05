@@ -1,0 +1,14 @@
+{% load static %}
+    {% for tile in tiles %}
+    <article class="offer-tile">
+        <a class="tile-link" href="/catalog/{{ tile.offer.pk }}/">
+            <div class="tile-media">{% if tile.cover and tile.cover.image %}<img src="{{ tile.cover.image.url }}" alt="{{ tile.cover.alt }}" {% if not forloop.first %}loading="lazy"{% endif %}>{% endif %}
+                <span class="category-tag">{{ tile.offer.category.name }}</span>
+            </div>
+            <div class="tile-copy"><h3>{{ tile.offer.title }}</h3><p>{{ tile.offer.summary }}</p></div>
+            <div class="tile-facts"><strong>{{ tile.price }}</strong>{% if tile.duration %}<span>{{ tile.duration }} мин</span>{% endif %}</div>
+        </a>
+    </article>
+    {% empty %}
+    <div class="empty-state"><h3>Пока нет мероприятий</h3><p>Опубликованные предложения появятся здесь.</p></div>
+    {% endfor %}

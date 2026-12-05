@@ -7,32 +7,12 @@
 </section>
 <div class="catalog-toolbar">
     <h2>Все мероприятия <span class="tile-count">{{ tiles|length }}</span></h2>
-    <form method = "get" action="{% url 'public_catalog' %}">
-        <label for="category-select" style="margin-right: 10px;">Фильтр</label>
-        <select id="category-select" name="category" onchange="this.form.submit()">
+        <select name="category" hx-get="" hx-trigger="change" hx-target="#offers_table">
             <option value="">Все категории</option>
             {% for category in categories %}
-            <option value="{{ category.pk }}"
-                    {% if category == selected_category %}selected{% endif %}>
-                {{ category.name }}
-            </option>>
+            <option value="{{ category.pk }}"> {{ category.name }}</option>
             {% endfor %}
         </select>
-    </form>
 </div>
-<div class="tile-grid">
-    {% for tile in tiles %}
-    <article class="offer-tile">
-        <a class="tile-link" href="/catalog/{{ tile.offer.pk }}/">
-            <div class="tile-media">{% if tile.cover and tile.cover.image %}<img src="{{ tile.cover.image.url }}" alt="{{ tile.cover.alt }}" {% if not forloop.first %}loading="lazy"{% endif %}>{% endif %}
-                <span class="category-tag">{{ tile.offer.category.name }}</span>
-            </div>
-            <div class="tile-copy"><h3>{{ tile.offer.title }}</h3><p>{{ tile.offer.summary }}</p></div>
-            <div class="tile-facts"><strong>{{ tile.price }}</strong>{% if tile.duration %}<span>{{ tile.duration }} мин</span>{% endif %}</div>
-        </a>
-    </article>
-    {% empty %}
-    <div class="empty-state"><h3>Пока нет мероприятий</h3><p>Опубликованные предложения появятся здесь.</p></div>
-    {% endfor %}
-</div>
+<div class="tile-grid" id="offers_table">{% include "catalog/partials/offers_table.html" %}</div>
 {% endblock %}

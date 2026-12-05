@@ -19,7 +19,8 @@
                 <div><dt>Начало</dt><dd>{% include "catalog/public_place.html" with place=variant.start_place only %}</dd></div>
                 <div><dt>Окончание</dt><dd>{% include "catalog/public_place.html" with place=variant.end_place only %}</dd></div>
                 {% endif %}
-            </dl>{% endif %}
+            </dl>
+            {% endif %}
         </div>
         {% if options %}
         <fieldset class="fit-block"><legend class="field-title">Дополнения</legend>
@@ -27,7 +28,8 @@
                 <input type="checkbox" id="option-{{ item.pk }}" name="options" value="{{ item.pk }}" {% if item.pk in selected_ids %}checked{% endif %}>
                 <span>{{ item.name }}</span>{% if item.extra_minutes %}<small>+{{ item.extra_minutes }} мин</small>{% endif %}
             </label>{% endfor %}
-        </fieldset>{% endif %}
+        </fieldset>
+        {% endif %}
         {% if offer.min_age != None or offer.child_terms or offer.min_group or offer.max_group %}
         <div class="fit-block conditions"><h3>Условия участия</h3>
             {% if offer.min_age != None %}<p>Возраст: от {{ offer.min_age }} лет</p>{% endif %}

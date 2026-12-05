@@ -18,6 +18,7 @@ def _alphabetical(value):
 
 
 @require_safe
+@vary_on_headers("HX-Request")
 def catalog(request):
     offers = Offer.objects.filter(status="published").select_related("category").prefetch_related(
         Prefetch("photos", queryset=OfferPhoto.objects.filter(is_cover=True).order_by("pk"),
@@ -32,18 +33,30 @@ def catalog(request):
         if str(category.pk) == category_id:
             selected_category = category
             break
+    if request.headers.get("HX-Request") != "true":
+        tiles = []
+        for offer in offers:
+            variant = next(iter(offer.defaults), None)
+            tiles.append({
+                "offer": offer, "cover": next(iter(offer.covers), None),
+                "duration": variant.duration_minutes if variant else None,
+                "price": tile_price(variant) if variant else "",
+            })
+        return render(request, "catalog/public_catalog.html", {"tiles": tiles, "categories": categories})
+    else:
+        if selected_category:
+            offers = offers.filter(category=selected_category)
+        tiles = []
+        for offer in offers:
+            variant = next(iter(offer.defaults), None)
+            tiles.append({
+                "offer": offer, "cover": next(iter(offer.covers), None),
+                "duration": variant.duration_minutes if variant else None,
+                "price": tile_price(variant) if variant else "",
+            })
+        return render(request, "catalog/partials/offers_table.html",
+                      {"tiles": tiles, "categories": categories})
 
-    if selected_category is not None:
-        offers = offers.filter(category=selected_category)
-    tiles = []
-    for offer in offers:
-        variant = next(iter(offer.defaults), None)
-        tiles.append({
-            "offer": offer, "cover": next(iter(offer.covers), None),
-            "duration": variant.duration_minutes if variant else None,
-            "price": tile_price(variant) if variant else "",
-        })
-    return render(request, "catalog/public_catalog.html", {"tiles": tiles, "categories": categories, "selected_category": selected_category})
 
 
 def _fitting(offer, params):
