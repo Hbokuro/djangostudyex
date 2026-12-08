@@ -1,6 +1,5 @@
 {% extends "catalog/manager_base.html" %}{% load static %}
 {% block head %}{{ block.super }}
-<link rel="stylesheet" href="{% static 'catalog/addresses.css' %}">
 <link rel="stylesheet" href="{% static 'catalog/schedule.css' %}">
 {% endblock %}
 {% block title %}Редактор · {{ offer }}{% endblock %}
@@ -8,21 +7,10 @@
 <div class="mgr">
   <a href="{% url 'manager_list' %}">← К мероприятиям</a>
   <header class="mgr-top"><div><p class="mgr-eyebrow">Редактор мероприятия · № {{ offer.pk }}</p>
-    <h1 id="mgr-title">{{ offer }}</h1></div><span class="mgr-state {% if offer.status == 'published' %}live{% endif %}">{{ offer.get_status_display }}</span></header>
-  {% include "catalog/manager_messages.html" %}
+    <h1 id="mgr-title">{{ offer }}</h1></div>{% include "catalog/partials/manager_state.html" %}</header>
+  {% include "catalog/partials/manager_messages.html" %}
   <nav class="mgr-nav" aria-label="Разделы карточки">{% for item in sections %}<a href="#section-{{ item.key }}">{{ item.heading }}</a>{% endfor %}<a href="#publication">Публикация</a></nav>
-  <p id="mgr-network" role="alert" class="mgr-error" hidden></p>
-  {% include "catalog/manager_form.html" %}
-  <section id="publication" class="mgr-card"><h2>Предпросмотр и публикация</h2>
-    <p>Предпросмотр показывает последнюю сохранённую карточку. Чтобы включить все текущие правки, нажмите «Сохранить всё».</p>
-    <div class="mgr-actions"><a href="{% url 'public_preview' offer.pk %}" target="_blank" rel="noopener">Открыть предпросмотр ↗</a>
-      {% include "catalog/manager_status_button.html" with origin="edit" %}</div>
-    {% if offer.status == 'published' %}<p>Корректные изменения сразу видны туристам. Для большой переработки сначала снимите карточку с публикации.</p>{% endif %}
-  </section>
+  {% include "catalog/partials/manager_form.html" %}
+  {% include "catalog/partials/manager_publication.html" %}
 </div>
-{% endblock %}
-{% block scripts %}
-<script src="{% static 'catalog/manager.js' %}" defer></script>
-<script src="{% static 'catalog/addresses.js' %}" defer></script>
-<script src="{% static 'catalog/schedule.js' %}" defer></script>
 {% endblock %}

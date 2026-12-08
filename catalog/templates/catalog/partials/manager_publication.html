@@ -1,0 +1,15 @@
+<section id="publication" class="mgr-card">
+  <h2>Предпросмотр и публикация</h2>
+  {% if status_text %}<p class="mgr-success" role="status">{{ status_text }}</p>{% endif %}
+  {% if status_errors %}<ul class="errorlist" role="alert">{% for error in status_errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+  <div class="mgr-actions"><a href="{% url 'public_preview' offer.pk %}" target="_blank" rel="noopener">Открыть предпросмотр ↗</a>
+    {% include "catalog/partials/manager_status_button.html" with origin="edit" %}
+    {% if offer.status == 'draft' %}
+      <form class="mgr-delete-offer" method="post" action="{% url 'manager_delete' offer.pk %}">
+        {% csrf_token %}
+        <button type="submit">Удалить карточку</button>
+      </form>
+    {% endif %}
+  </div>
+</section>
+{% if status_fragment %}{% include "catalog/partials/manager_state.html" %}{% endif %}

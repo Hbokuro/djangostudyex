@@ -6,6 +6,7 @@ from django.db.models import F, Q
 
 
 def full_week():
+    # Используется исторической миграцией 0001.
     return list(range(7))
 
 
@@ -149,41 +150,18 @@ class AvailabilityRule(models.Model):
     offer = models.ForeignKey(Offer, on_delete=models.CASCADE, related_name='rules')
     start_date = models.DateField('С', blank=True, null=True)
     end_date = models.DateField('По', blank=True, null=True)
-    weekdays = models.JSONField('Дни недели', default=full_week)
-    mode = models.CharField('Способ назначения времени', max_length=10, default='day',
-                            choices=[('day', 'Без часов'), ('windows', 'Свободные окна'), ('slots', 'Сеансы')])
-    active = models.BooleanField('Действует', default=True)
-
-    class Meta:
-        constraints = [
-            models.CheckConstraint(condition=Q(start_date__lte=F('end_date')), name='rule_date_order'),
-            models.CheckConstraint(condition=Q(mode__in=['day', 'windows', 'slots']), name='rule_known_mode'),
-        ]
+    weekdays = models.CharField('Дни недели', max_length=7, default='0123456')
+    endless = models.BooleanField('Бессрочно', default=False, blank=True)
 
 
-class OpeningWindow(models.Model):
+class WorkWindow(models.Model):
     rule = models.ForeignKey(AvailabilityRule, on_delete=models.CASCADE, related_name='windows')
     start = models.TimeField('Начало окна')
     end = models.TimeField('Конец окна')
-    active = models.BooleanField('Действует', default=True)
+    slots = models.BooleanField('Слотовое окно', default=False, blank=True)
 
     class Meta:
         ordering = ['start', 'pk']
         constraints = [
             models.CheckConstraint(condition=Q(end__gt=F('start')), name='window_time_order'),
-            models.UniqueConstraint(fields=['rule', 'start'], condition=Q(active=True), name='window_unique_start'),
-        ]
-
-
-class VisitSlot(models.Model):
-    window = models.ForeignKey(OpeningWindow, on_delete=models.CASCADE, related_name='slots')
-    start = models.TimeField('Начало сеанса')
-    end = models.TimeField('Конец сеанса')
-    active = models.BooleanField('Действует', default=True)
-
-    class Meta:
-        ordering = ['start', 'pk']
-        constraints = [
-            models.CheckConstraint(condition=Q(end__gt=F('start')), name='slot_time_order'),
-            models.UniqueConstraint(fields=['window', 'start'], condition=Q(active=True), name='slot_unique_start'),
         ]

@@ -1,0 +1,40 @@
+<div class="mgr-row">
+  {{ form.id }}{{ form.id.errors }}
+  <div>
+    {{ form.non_field_errors }}
+    {% if key == "photos" %}
+      {% if form.previous_image_url %}<img src="{{ form.previous_image_url }}" alt="{{ form.alt.value|default:'' }}" width="120" height="80">{% endif %}
+      <div class="mgr-grid">
+        {% include "catalog/partials/manager_field.html" with field=form.image %}
+        {% include "catalog/partials/manager_field.html" with field=form.alt %}
+        {% include "catalog/partials/manager_field.html" with field=form.position %}
+        {% include "catalog/partials/manager_field.html" with field=form.is_cover %}
+      </div>
+    {% else %}
+      <div class="mgr-grid">
+        {% include "catalog/partials/manager_field.html" with field=form.name %}
+        {% if key == "variants" %}
+          {% include "catalog/partials/manager_field.html" with field=form.description %}
+          {% include "catalog/partials/manager_field.html" with field=form.duration_minutes %}
+          {% include "catalog/partials/manager_field.html" with field=form.is_default %}
+        {% else %}{% include "catalog/partials/manager_field.html" with field=form.extra_minutes %}{% endif %}
+        {% include "catalog/partials/manager_field.html" with field=form.active %}
+      </div>
+      {% if key == "variants" %}
+        {% include "catalog/partials/manager_field.html" with field=form.at_group %}
+        <div class="mgr-grid">
+          {% include "catalog/partials/manager_address.html" with legend="Начальная точка" text=form.start_text label=form.start_label %}
+          {% include "catalog/partials/manager_address.html" with legend="Конечная точка" text=form.end_text label=form.end_label %}
+        </div>
+      {% endif %}
+      <fieldset class="mgr-price"><legend>Цена</legend><div class="mgr-grid">
+        {% include "catalog/partials/manager_field.html" with field=form.basis %}
+        {% include "catalog/partials/manager_field.html" with field=form.group_price %}
+        {% include "catalog/partials/manager_field.html" with field=form.adult_price %}
+        {% include "catalog/partials/manager_field.html" with field=form.child_price %}
+      </div></fieldset>
+    {% endif %}
+  </div>
+  {% include "catalog/partials/manager_delete.html" with field=form.DELETE label="Удалить строку" %}
+</div>
+{% if next_count %}{% include "catalog/partials/manager_total_forms.html" %}{% endif %}

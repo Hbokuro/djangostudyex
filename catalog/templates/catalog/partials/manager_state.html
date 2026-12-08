@@ -1,0 +1,1 @@
+<span id="mgr-state" class="mgr-state{% if offer.status == 'published' %} live{% endif %}"{% if status_fragment %} hx-swap-oob="true"{% endif %}>{{ offer.get_status_display }}</span>

@@ -1,0 +1,7 @@
+{% if offer.status == 'published' %}
+  {% url 'manager_status' offer.pk 'unpublish' as status_url %}
+  {% include "catalog/partials/manager_status_form.html" with label="Снять с публикации" %}
+{% else %}
+  {% url 'manager_status' offer.pk 'publish' as status_url %}
+  {% include "catalog/partials/manager_status_form.html" with label="Опубликовать" %}
+{% endif %}

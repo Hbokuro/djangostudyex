@@ -1,0 +1,22 @@
+<fieldset class="schedule-rule">
+  <legend>Правило {{ index|add:1 }}</legend>
+  {% for hidden in form.hidden_fields %}{{ hidden }}{{ hidden.errors }}{% endfor %}
+  {{ form.non_field_errors }}
+  <div class="mgr-grid">
+    {% include "catalog/partials/manager_field.html" with field=form.start_date %}
+    {% include "catalog/partials/manager_field.html" with field=form.end_date %}
+    {% include "catalog/partials/manager_field.html" with field=form.endless %}
+  </div>
+  <fieldset class="schedule-weekdays">
+    <legend>{{ form.weekdays.label }}</legend>{{ form.weekdays }}{{ form.weekdays.errors }}
+  </fieldset>
+  {{ form.windows.management_form }}{{ form.windows.non_form_errors }}
+  <div id="rows-{{ form.windows.prefix }}">
+    {% for window in form.windows.forms %}{% include "catalog/partials/schedule_window.html" with form=window %}{% endfor %}
+  </div>
+  <button type="button" hx-get="{% url 'manager_window_row' offer.pk index %}"
+          hx-include="#id_{{ form.windows.prefix }}-TOTAL_FORMS" hx-target="#rows-{{ form.windows.prefix }}"
+          hx-swap="beforeend">+ Добавить окно</button>
+  {% include "catalog/partials/manager_delete.html" with field=form.DELETE label="Удалить правило" %}
+</fieldset>
+{% if next_count %}{% include "catalog/partials/manager_total_forms.html" %}{% endif %}

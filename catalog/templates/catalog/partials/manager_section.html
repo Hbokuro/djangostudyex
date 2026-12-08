@@ -1,0 +1,20 @@
+<section id="section-{{ key }}" class="mgr-card" aria-labelledby="title-{{ key }}">
+  <h2 id="title-{{ key }}">{{ heading }}</h2>
+  {% if action == key %}{% if saved %}<p class="mgr-success" role="status">Раздел сохранён.</p>{% else %}
+    <div class="mgr-error" role="alert">Раздел не сохранён.{% for error in save_errors %}<p>{{ error }}</p>{% endfor %}</div>
+  {% endif %}{% endif %}
+  {% if key == 'basic' %}
+    <div class="mgr-grid">{{ section.as_div }}</div>
+  {% elif key == 'schedule' %}
+    {% include "catalog/partials/schedule_editor.html" with schedule=section %}
+  {% else %}
+    {{ section.management_form }}{{ section.non_form_errors }}
+    <div id="rows-{{ key }}">{% for form in section.forms %}{% include "catalog/partials/manager_row.html" %}{% endfor %}</div>
+    <button type="button" class="mgr-add" hx-get="{% url 'manager_row' offer.pk key %}" hx-include="#id_{{ key }}-TOTAL_FORMS"
+            hx-target="#rows-{{ key }}" hx-swap="beforeend">+ Добавить {% if key == 'photos' %}фотографию{% elif key == 'variants' %}вариант{% else %}опцию{% endif %}</button>
+  {% endif %}
+  <footer><button type="submit" name="action" value="{{ key }}"
+    hx-post="{% url 'manager_edit' offer.pk %}" hx-vals='{"action":"{{ key }}"}' hx-encoding="multipart/form-data"
+    hx-target="#section-{{ key }}" hx-swap="outerHTML">Сохранить раздел</button></footer>
+</section>
+{% if update_title and action == 'basic' %}<h1 id="mgr-title" hx-swap-oob="true">{{ offer }}</h1>{% endif %}

@@ -1,0 +1,5 @@
+<form method="post" action="{{ status_url }}"{% if origin == 'edit' %}
+      hx-post="{{ status_url }}" hx-target="#publication" hx-swap="outerHTML" hx-sync="#mgr-editor:drop"{% endif %}>
+  {% csrf_token %}
+  <input type="hidden" name="origin" value="{{ origin }}"><button>{{ label }}</button>
+</form>

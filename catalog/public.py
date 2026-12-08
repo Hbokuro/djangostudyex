@@ -6,7 +6,7 @@ from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_safe
 from django.views.decorators.vary import vary_on_headers
 
-from .availability import for_date
+from .availability import for_date, matching_rules
 from .models import Offer, OfferPhoto, VisitVariant, Category
 from .pricing import quote, tile_price
 from .publication import publication_errors
@@ -69,39 +69,44 @@ def _fitting(offer, params):
         variant = variants[0] if variants else None
     elif len(variant_ids) == 1:
         variant = next((item for item in variants if str(item.pk) == variant_ids[0]), None)
-    option_ids = set(params.getlist("options"))
-    selected = [item for item in options if str(item.pk) in option_ids]
+
     errors = []
+    day = None
+    if params.get("date"):
+        try:
+            day = date.fromisoformat(params["date"])
+        except ValueError:
+            errors.append("Укажите корректную дату посещения.")
+    rules = matching_rules(offer, day) if day else []
+    if rules:
+        slot_mode = any(window.slots for rule in rules for window in rule.windows.all())
+    else:
+        slot_mode = offer.rules.filter(windows__slots=True).exists()
+
+    option_ids = set(params.getlist("options"))
+    if option_ids - {str(item.pk) for item in options}:
+        errors.append("Среди выбранных дополнений есть недоступное для этого мероприятия.")
+    if slot_mode:
+        # При смене даты браузер может прислать ранее выбранную опцию.
+        options = [item for item in options if not item.extra_minutes]
+    selected = [item for item in options if str(item.pk) in option_ids]
     context = {
         "variants": variants, "variant": variant, "options": options,
         "selected_ids": {item.pk for item in selected}, "inputs": params, "input_errors": errors,
     }
     if variant_ids and not variant:
         errors.append("Выбранный вариант недоступен для этого мероприятия.")
-    if len(selected) != len(option_ids):
-        errors.append("Среди выбранных дополнений есть недоступное для этого мероприятия.")
     if errors or not variant:
         return context
 
     result = context["result"] = quote(offer, variant, selected, params)
-    if not params.get("date"):
-        return context
-    try:
-        day = date.fromisoformat(params["date"])
-    except ValueError:
-        errors.append("Укажите корректную дату посещения.")
+    if not day:
         return context
 
-    schedule = context["schedule"] = for_date(offer, day, result.duration)
-    # Fixed starts and free windows can coexist. Each input accepts only its own starts.
-    if schedule.slots and (not schedule.ranges or params.get("start_kind") == "slot"):
-        kind = "slot"
-    else:
-        kind = "free"
-    context["start_kind"] = kind
-    start = params.get("slot_start" if kind == "slot" else "free_start", "")
-    if start:
-        if schedule.allows(start, kind):
+    schedule = context["schedule"] = for_date(rules, variant.duration_minutes, result.duration)
+    start = params.get("free_start", "")
+    if start and not slot_mode:
+        if schedule.allows_free_start(start):
             context["valid_start"] = start
         else:
             errors.append("Это начало недоступно. Выберите время с учётом длительности посещения.")
@@ -115,7 +120,7 @@ def detail(request, pk, preview=False):
     offer = get_object_or_404(offers if preview else offers.filter(status="published"), pk=pk)
     context = {"offer": offer, "preview": preview, **_fitting(offer, request.GET)}
     if request.headers.get("HX-Request") == "true":
-        return render(request, "catalog/public_fitting.html", context)
+        return render(request, "catalog/partials/public_fitting.html", context)
     photos = list(offer.photos.order_by("position", "pk"))
     context.update(photos=photos, cover=next((photo for photo in photos if photo.is_cover),
                                              next(iter(photos), None)))

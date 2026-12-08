@@ -1,0 +1,12 @@
+<fieldset class="schedule-window">
+  <legend>Рабочее окно</legend>
+  {% for hidden in form.hidden_fields %}{{ hidden }}{{ hidden.errors }}{% endfor %}
+  {{ form.non_field_errors }}
+  <div class="mgr-grid">
+    {% include "catalog/partials/manager_field.html" with field=form.start %}
+    {% include "catalog/partials/manager_field.html" with field=form.end %}
+    {% include "catalog/partials/manager_field.html" with field=form.slots %}
+  </div>
+  {% include "catalog/partials/manager_delete.html" with field=form.DELETE label="Удалить окно" %}
+</fieldset>
+{% if next_count %}{% include "catalog/partials/manager_total_forms.html" %}{% endif %}

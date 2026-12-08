@@ -14,10 +14,10 @@
                 <div><dt>Длительность варианта</dt><dd>{{ variant.duration_minutes }} мин</dd></div>
                 {% if variant.at_group %}<div><dt>Место</dt><dd>На текущем месте группы</dd></div>
                 {% elif variant.start_place_id and variant.start_place_id == variant.end_place_id %}
-                <div><dt>Начало и окончание</dt><dd>{% include "catalog/public_place.html" with place=variant.start_place only %}</dd></div>
+                <div><dt>Начало и окончание</dt><dd>{% include "catalog/partials/public_place.html" with place=variant.start_place only %}</dd></div>
                 {% else %}
-                <div><dt>Начало</dt><dd>{% include "catalog/public_place.html" with place=variant.start_place only %}</dd></div>
-                <div><dt>Окончание</dt><dd>{% include "catalog/public_place.html" with place=variant.end_place only %}</dd></div>
+                <div><dt>Начало</dt><dd>{% include "catalog/partials/public_place.html" with place=variant.start_place only %}</dd></div>
+                <div><dt>Окончание</dt><dd>{% include "catalog/partials/public_place.html" with place=variant.end_place only %}</dd></div>
                 {% endif %}
             </dl>
             {% endif %}
@@ -51,14 +51,8 @@
             {% if schedule %}
                 {% if schedule.windows %}<p class="range-hint">Часы работы: {% for first,last in schedule.windows %}{{ first }}–{{ last }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
                 {% if schedule.reason %}<p class="form-notice">{{ schedule.reason }}</p>{% endif %}
-                {% if schedule.ranges and schedule.slots %}<label class="sub-field" for="start-kind">Способ выбора начала
-                    <select name="start_kind" id="start-kind"><option value="free" {% if start_kind == "free" %}selected{% endif %}>Свободное время в окне</option><option value="slot" {% if start_kind == "slot" %}selected{% endif %}>По сеансам</option></select>
-                </label>{% endif %}
-                {% if start_kind == "slot" and schedule.slots %}
-                <label class="sub-field" for="slot-start">Доступные сеансы
-                    <select id="slot-start" name="slot_start"><option value="">Выберите начало</option>
-                    {% for start in schedule.slots %}<option value="{{ start }}" {% if start == inputs.slot_start %}selected{% endif %}>{{ start }}</option>{% endfor %}</select>
-                </label>
+                {% if schedule.slots %}
+                <p class="range-hint">Начало сеансов: {{ schedule.slots|join:", " }}.</p>
                 {% elif schedule.ranges %}
                 <label class="sub-field" for="free-start">Время начала</label>
                 <p class="range-hint" id="range-hint">Допустимое начало: {% for first,last in schedule.ranges %}{{ first }}{% if first != last %}–{{ last }}{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>

@@ -1,20 +1,10 @@
 .schedule-editor { min-width: 0; }
-.schedule-editor [hidden] { display: none !important; }
 .schedule-editor fieldset { min-width: 0; margin: .75rem 0; padding: .65rem .85rem; border: 1px solid #becfc9; border-radius: .55rem; }
 .schedule-editor legend { padding-inline: .3rem; font-weight: 600; }
 .schedule-rule { background: #f6faf8; }
-.schedule-window, .schedule-slot { background: #fff; }
-.schedule-fields, .schedule-buttons, .schedule-days { display: flex; flex-wrap: wrap; gap: .4rem .9rem; align-items: end; }
-.schedule-editor label { display: inline-flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
-.schedule-editor input[type=checkbox] { width: auto; }
-.schedule-editor input[type=number] { max-width: 6rem; }
-.schedule-editor [data-panel] { margin-block: .65rem; }
-.schedule-editor [data-message]:empty { display: none; }
-.schedule-confirm { padding: .75rem; background: #fff5dd; border: 1px solid #b49155; }
-.schedule-confirm p { max-height: 9rem; overflow-y: auto; }
-.schedule-errors, .schedule-editor [data-message] { color: #8c331e; }
-.schedule-editor [aria-invalid=true] { outline: 2px solid #9e4127; }
+.schedule-window { background: #fff; }
+.schedule-weekdays > div { display: flex; flex-wrap: wrap; gap: .4rem .9rem; }
+.schedule-weekdays label { display: flex; align-items: center; gap: .35rem; }
 @media (max-width: 480px) {
   .schedule-editor fieldset { padding: .45rem; }
-  .schedule-fields, .schedule-buttons { align-items: center; gap: .5rem; }
 }

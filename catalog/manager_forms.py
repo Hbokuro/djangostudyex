@@ -2,10 +2,12 @@ from uuid import uuid4
 
 from django import forms
 from django.core.exceptions import ValidationError
-from django.forms import BaseFormSet, formset_factory
+from django.forms import BaseFormSet, BaseInlineFormSet, formset_factory, inlineformset_factory
 
-from .addresses import place_token, resolve_choice
-from .models import Category, Offer, OfferOption, OfferPhoto, PriceListEntry, VisitVariant
+from .models import (
+    AvailabilityRule, Category, Offer, OfferOption, OfferPhoto, Place, PriceListEntry,
+    VisitVariant, WorkWindow,
+)
 
 
 def max_length(model, field):
@@ -130,33 +132,25 @@ class VariantForm(PricedRow):
     at_group = forms.BooleanField(label="На текущем месте группы", required=False)
     is_default = forms.BooleanField(label="Вариант по умолчанию", required=False)
     active = forms.BooleanField(label="Действует", required=False, initial=True)
-    start_text = forms.CharField(label="Адрес начала", required=False, max_length=500,
-                                 widget=forms.TextInput(attrs={"data-address-text": ""}))
-    start_token = forms.CharField(required=False, widget=forms.HiddenInput(attrs={"data-address-token": ""}))
-    start_label = forms.CharField(label="Ориентир начала", required=False, max_length=200,
-                                  widget=forms.TextInput(attrs={"data-address-label": ""}))
-    end_text = forms.CharField(label="Адрес окончания", required=False, max_length=500,
-                               widget=forms.TextInput(attrs={"data-address-text": ""}))
-    end_token = forms.CharField(required=False, widget=forms.HiddenInput(attrs={"data-address-token": ""}))
-    end_label = forms.CharField(label="Ориентир окончания", required=False, max_length=200,
-                                widget=forms.TextInput(attrs={"data-address-label": ""}))
+    start_text = forms.CharField(label="Адрес начала", required=False, max_length=500)
+    start_label = forms.CharField(label="Ориентир начала", required=False, max_length=200)
+    end_text = forms.CharField(label="Адрес окончания", required=False, max_length=500)
+    end_label = forms.CharField(label="Ориентир окончания", required=False, max_length=200)
 
-    def resolve_places(self):
-        places = {}
+    def save_places(self, variant):
         for side in ("start", "end"):
-            text = self.cleaned_data[f"{side}_text"]
+            field = f"{side}_place"
+            address = self.cleaned_data[f"{side}_text"]
             label = self.cleaned_data[f"{side}_label"]
-            token = self.cleaned_data[f"{side}_token"]
-            if self.cleaned_data["at_group"] or not any((text, token, label)):
+            old_place = getattr(variant, field)
+            if self.cleaned_data["at_group"] or not address:
                 place = None
+            elif old_place and (address, label) == (old_place.address, old_place.label):
+                place = old_place
             else:
-                try:
-                    place = resolve_choice(token, text, label)
-                except ValidationError as exc:
-                    self.add_error(f"{side}_text", exc)
-                    continue
-            places[f"{side}_place"] = place
-        return places
+                places = Place.objects.filter(address=address, label=label, source="manual")
+                place = places.first() or Place.objects.create(address=address, label=label, source="manual")
+            setattr(variant, field, place)
 
 
 class OptionForm(PricedRow):
@@ -175,8 +169,6 @@ MODEL_FIELDS = {
 
 
 class OwnedRows(BaseFormSet):
-    deletion_widget = forms.HiddenInput
-
     def __init__(self, offer, key, data=None, files=None, child_terms=""):
         self.key, self.offer, self.child_terms = key, offer, child_terms
         rows = getattr(offer, key).all()
@@ -198,7 +190,6 @@ class OwnedRows(BaseFormSet):
                 place = getattr(row, f"{side}_place")
                 result[f"{side}_text"] = place.address if place else ""
                 result[f"{side}_label"] = place.label if place else ""
-                result[f"{side}_token"] = place_token(place) if place else ""
         return result
 
     def _construct_form(self, i, **kwargs):
@@ -282,8 +273,7 @@ class OwnedRows(BaseFormSet):
                 row.image.save(f"photo.{ext}", upload, save=False)
                 new_files.append((row.image.storage, row.image.name))
             if self.key == "variants":
-                for field, place in form.places.items():
-                    setattr(row, field, place)
+                form.save_places(row)
             row.save()
             if self.key != "photos":
                 form.save_price(row, "variant" if self.key == "variants" else "option")
@@ -292,3 +282,73 @@ class OwnedRows(BaseFormSet):
 FORMSETS = {key: formset_factory(form, formset=OwnedRows, extra=0, can_delete=True,
                                  max_num=200, validate_max=True, absolute_max=200)
             for key, form in ROW_FORMS.items()}
+
+
+class AvailabilityRuleForm(forms.ModelForm):
+    weekdays = forms.MultipleChoiceField(
+        label="Дни недели",
+        choices=list(zip("0123456", ("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"))),
+        widget=forms.CheckboxSelectMultiple,
+    )
+
+    class Meta:
+        model = AvailabilityRule
+        fields = ("start_date", "end_date", "endless", "weekdays")
+        labels = {"start_date": "С даты", "end_date": "По дату включительно"}
+        widgets = {
+            "start_date": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+            "end_date": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk:
+            self.initial["weekdays"] = list(self.instance.weekdays)
+
+    def clean_weekdays(self):
+        return "".join(sorted(self.cleaned_data["weekdays"]))
+
+    def clean(self):
+        data = super().clean()
+        if not data.get("endless") and data.get("end_date") and not data.get("start_date"):
+            self.add_error("start_date", "Укажите дату начала.")
+        return data
+
+
+class WorkWindowForm(forms.ModelForm):
+    class Meta:
+        model = WorkWindow
+        fields = ("start", "end", "slots")
+        widgets = {
+            "start": forms.TimeInput(format="%H:%M", attrs={"type": "time"}),
+            "end": forms.TimeInput(format="%H:%M", attrs={"type": "time"}),
+        }
+
+    def clean(self):
+        data = super().clean()
+        if "start" in data and "end" in data and data["start"] >= data["end"]:
+            self.add_error("end", "Окончание должно быть позже начала.")
+        return data
+
+
+class WorkWindowFormSet(BaseInlineFormSet):
+    def clean(self):
+        super().clean()
+        if any(self.errors):
+            return
+        rows = [form.cleaned_data for form in self.forms
+                if form.cleaned_data and not form.cleaned_data.get("DELETE")]
+        if len({row["slots"] for row in rows}) > 1:
+            raise ValidationError("Все окна одного правила должны быть одного типа: свободные или слотовые.")
+        last_end = None
+        for row in sorted(rows, key=lambda row: row["start"]):
+            if last_end and row["start"] < last_end:
+                raise ValidationError("Окна одного правила не должны пересекаться.")
+            last_end = row["end"]
+
+
+RuleForms = inlineformset_factory(Offer, AvailabilityRule, form=AvailabilityRuleForm,
+                                  extra=0, max_num=128, validate_max=True, absolute_max=128)
+WindowForms = inlineformset_factory(AvailabilityRule, WorkWindow, form=WorkWindowForm,
+                                    formset=WorkWindowFormSet, extra=0, max_num=128,
+                                    validate_max=True, absolute_max=128)

@@ -1,0 +1,10 @@
+<div class="schedule-editor">
+  {{ schedule.management_form }}{{ schedule.non_form_errors }}
+  <div id="schedule-rules">
+    {% for form in schedule.forms %}
+      {% include "catalog/partials/schedule_rule.html" with index=forloop.counter0 %}
+    {% endfor %}
+  </div>
+  <button type="button" hx-get="{% url 'manager_row' offer.pk 'schedule' %}"
+          hx-include="#id_schedule-TOTAL_FORMS" hx-target="#schedule-rules" hx-swap="beforeend">+ Добавить правило</button>
+</div>

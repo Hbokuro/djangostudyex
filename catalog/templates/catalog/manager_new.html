@@ -4,7 +4,6 @@
 <div class="mgr mgr-narrow">
   <a href="{% url 'manager_list' %}">← К мероприятиям</a>
   <p class="mgr-eyebrow">Рабочее место менеджера</p><h1>Новый черновик</h1>
-  <p>Начните с названия. Описание, варианты и расписание можно добавить в редакторе.</p>
   <form method="post" class="mgr-card">{% csrf_token %}{{ form.as_div }}
     <p><button class="mgr-primary">Создать черновик</button></p></form>
 </div>
